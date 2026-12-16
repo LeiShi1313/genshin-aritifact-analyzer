@@ -73,6 +73,8 @@ export enum Set {
   DISENCHANTMENT_IN_DEEP_SHADOW = 61,
   HEART_OF_THE_FURNACE = 62,
   SCARLET_PROOF = 63,
+  EPOCHAL_ADVENT = 64,
+  EMPYREAN_SOJOURN = 65,
   UNRECOGNIZED = -1,
 }
 
@@ -270,6 +272,12 @@ export function setFromJSON(object: any): Set {
     case 63:
     case "SCARLET_PROOF":
       return Set.SCARLET_PROOF;
+    case 64:
+    case "EPOCHAL_ADVENT":
+      return Set.EPOCHAL_ADVENT;
+    case 65:
+    case "EMPYREAN_SOJOURN":
+      return Set.EMPYREAN_SOJOURN;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -407,6 +415,10 @@ export function setToJSON(object: Set): string {
       return "HEART_OF_THE_FURNACE";
     case Set.SCARLET_PROOF:
       return "SCARLET_PROOF";
+    case Set.EPOCHAL_ADVENT:
+      return "EPOCHAL_ADVENT";
+    case Set.EMPYREAN_SOJOURN:
+      return "EMPYREAN_SOJOURN";
     case Set.UNRECOGNIZED:
     default:
       return "UNRECOGNIZED";

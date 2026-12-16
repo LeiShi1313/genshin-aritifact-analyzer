@@ -65,6 +65,7 @@ const portSets = async (catalog) => {
           utils.yattaImageUrl(filename, "artifact"),
           utils.enkaImageUrl(filename),
           ...(english.imageUrls?.[position] ?? []),
+          utils.nanokaImageUrl(filename),
         ],
         imagePath,
         `${name} ${position}`

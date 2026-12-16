@@ -604,10 +604,11 @@ test("keeps audited constant coverage explicit and marks future keys partial", (
   );
   assert.equal(
     result.coverage.constantRuleset,
-    "genshin-artifact-builds/constant-stats@5"
+    "genshin-artifact-builds/constant-stats@6"
   );
   assert.deepEqual(result.coverage.constantRuleSources, [
-    "game-data-catalog@7.0/artifact-set-two-piece",
+    "game-data-catalog@7.3/artifact-set-two-piece",
+    "nanoka@7.3/weapon-static",
     "genshin-db@5.2.15/7.2-weapon-static",
     "miao-plugin@03298720363416755a754324ab14cb08037ca345/character-weapon-static",
   ]);

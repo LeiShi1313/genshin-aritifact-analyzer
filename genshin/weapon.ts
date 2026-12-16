@@ -321,6 +321,9 @@ export enum Weapon {
   SILVER_LIGHT = 252,
   WINTERS_HEAVY_HEART = 253,
   STARSEALED_EDICT = 254,
+  BLAZING_LIONFANG = 255,
+  TORRENTS_OF_SPRING = 256,
+  SILVERDAWN = 257,
   UNRECOGNIZED = -1,
 }
 
@@ -1091,6 +1094,15 @@ export function weaponFromJSON(object: any): Weapon {
     case 254:
     case "STARSEALED_EDICT":
       return Weapon.STARSEALED_EDICT;
+    case 255:
+    case "BLAZING_LIONFANG":
+      return Weapon.BLAZING_LIONFANG;
+    case 256:
+    case "TORRENTS_OF_SPRING":
+      return Weapon.TORRENTS_OF_SPRING;
+    case 257:
+    case "SILVERDAWN":
+      return Weapon.SILVERDAWN;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -1610,6 +1622,12 @@ export function weaponToJSON(object: Weapon): string {
       return "WINTERS_HEAVY_HEART";
     case Weapon.STARSEALED_EDICT:
       return "STARSEALED_EDICT";
+    case Weapon.BLAZING_LIONFANG:
+      return "BLAZING_LIONFANG";
+    case Weapon.TORRENTS_OF_SPRING:
+      return "TORRENTS_OF_SPRING";
+    case Weapon.SILVERDAWN:
+      return "SILVERDAWN";
     case Weapon.UNRECOGNIZED:
     default:
       return "UNRECOGNIZED";

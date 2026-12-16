@@ -143,6 +143,8 @@ export enum Character {
   VODYANITSA = 131,
   MITYA = 132,
   VALERIY = 133,
+  DANICA = 134,
+  ANASTASYA = 135,
   UNRECOGNIZED = -1,
 }
 
@@ -550,6 +552,12 @@ export function characterFromJSON(object: any): Character {
     case 133:
     case "VALERIY":
       return Character.VALERIY;
+    case 134:
+    case "DANICA":
+      return Character.DANICA;
+    case 135:
+    case "ANASTASYA":
+      return Character.ANASTASYA;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -827,6 +835,10 @@ export function characterToJSON(object: Character): string {
       return "MITYA";
     case Character.VALERIY:
       return "VALERIY";
+    case Character.DANICA:
+      return "DANICA";
+    case Character.ANASTASYA:
+      return "ANASTASYA";
     case Character.UNRECOGNIZED:
     default:
       return "UNRECOGNIZED";

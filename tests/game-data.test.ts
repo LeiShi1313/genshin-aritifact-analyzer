@@ -85,6 +85,8 @@ const artifactSets = [
   "disenchantment_in_deep_shadow",
   "heart_of_the_furnace",
   "scarlet_proof",
+  "epochal_advent",
+  "empyrean_sojourn",
 ] as const;
 
 const artifactPositions = ["flower", "plume", "sands", "goblet", "circlet"];

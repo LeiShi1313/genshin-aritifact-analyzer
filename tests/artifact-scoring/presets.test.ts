@@ -324,7 +324,7 @@ const decodedPresets = rawPresets.map((raw) =>
 );
 
 test("generated presets use descriptive names and distinct supported playstyles", () => {
-  assert.equal(recommendedPresetBuilds.length, 58);
+  assert.equal(recommendedPresetBuilds.length, 60);
 
   for (const [character, expectedNames] of EXPECTED_GENERATED_NAMES) {
     const characterBuilds = recommendedPresetBuilds.filter(
