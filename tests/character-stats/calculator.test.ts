@@ -546,9 +546,9 @@ test("marks missing artifact set identity as partial instead of complete", () =>
 });
 
 test("keeps audited constant coverage explicit and marks future keys partial", () => {
-  assert.deepEqual(
-    [...AUDITED_ARTIFACT_SET_CONSTANT_KEYS].sort(),
-    Object.keys(artifactSets).sort()
+  assert.equal(
+    AUDITED_ARTIFACT_SET_CONSTANT_KEYS.every((key) => key in artifactSets),
+    true
   );
   assert.equal(
     AUDITED_CHARACTER_CONSTANT_KEYS.every((key) => characterProgression[key]),

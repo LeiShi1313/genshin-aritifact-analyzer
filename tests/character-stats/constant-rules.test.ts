@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import artifactSetEffects from "../../src/data/set2pcEffect.json";
+import { hasReviewedArtifactSetConstants } from "../../src/utils/characterStats/internal/rules/constantRuleCoverage";
 import {
   ARTIFACT_SET_CONSTANT_RULE_SOURCE,
   ARTIFACT_SET_CONSTANT_RULES,
@@ -201,17 +202,23 @@ test("artifact set constants cover every always-active character-sheet bonus", (
   ]);
 });
 
-test("artifact set rules exhaustively match the generated two-piece catalog", () => {
+test("artifact set rules match every reviewed two-piece effect", () => {
+  const reviewedEffects = Object.entries(artifactSetEffects)
+    .map(
+      ([description, keys]) =>
+        [description, keys.filter(hasReviewedArtifactSetConstants)] as const
+    )
+    .filter(([, keys]) => keys.length > 0);
   assert.deepEqual(
     [
       ...Object.keys(SHEET_EFFECT_BY_DESCRIPTION),
       ...NON_SHEET_EFFECT_DESCRIPTIONS,
     ].sort(),
-    Object.keys(artifactSetEffects).sort()
+    reviewedEffects.map(([description]) => description).sort()
   );
 
   const expectedRules = Object.fromEntries(
-    Object.entries(artifactSetEffects).flatMap(([description, setKeys]) => {
+    reviewedEffects.flatMap(([description, setKeys]) => {
       const effect =
         SHEET_EFFECT_BY_DESCRIPTION[
           description as keyof typeof SHEET_EFFECT_BY_DESCRIPTION

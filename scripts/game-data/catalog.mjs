@@ -458,9 +458,10 @@ const createPrimaryCharacters = (includeTranslations) => {
       : entity.elementText;
     const images = entity.images ?? {};
     // Partial records can intentionally omit art, as the base Travelers do.
-    const outfitSuffix = entity.images
-      ? undefined
-      : defaultOutfitSuffixes.get(entity.id);
+    const outfitSuffix =
+      traveler || name === "Aether" || name === "Lumine"
+        ? undefined
+        : defaultOutfitSuffixes.get(entity.id);
     return {
       key: characterKey(entity.name),
       gameId: Number(entity.id),

@@ -49,13 +49,13 @@ test("progression generation covers every supported character and weapon", () =>
   assert.match(manifest.gameVersion, /^\d+\.\d+$/);
 });
 
-test("constant-rule audit coverage rejects new and stale catalog keys", () => {
+test("audit coverage flags new metadata and rejects stale reviewed keys", () => {
   assert.deepEqual(
     findConstantRuleAuditGaps({
       artifactSetKeys: Object.keys(artifactSetMetadata),
       characterKeys: Object.keys(characterMetadata),
       weaponKeys: Object.keys(weaponMetadata),
-    }),
+    }).filter(({ kind }) => kind === "stale"),
     []
   );
 

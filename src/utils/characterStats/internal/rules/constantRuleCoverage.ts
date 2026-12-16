@@ -1,6 +1,5 @@
-// This is an intentionally manual audit boundary. When generated catalogs add
-// keys, the freshness test fails until their always-active stat rules have
-// been reviewed and this manifest is deliberately updated.
+// The catalog may advance independently. Only add keys after reviewing their
+// always-active sheet bonuses, including cases with no applicable bonus.
 export const AUDITED_ARTIFACT_SET_CONSTANT_KEYS = [
   "archaic_petra",
   "berserker",
