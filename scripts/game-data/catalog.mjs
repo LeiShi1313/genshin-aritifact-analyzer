@@ -361,6 +361,20 @@ export const validateFallbackSnapshot = (input) => {
       "fallback snapshot must declare exactly one versioned release-catalog source"
     );
   }
+  const supplements = sources.filter((source) => source.id === "nanoka");
+  if (
+    supplements.length > 1 ||
+    supplements.some(
+      (source) =>
+        source.role !== "release-supplement" ||
+        !/^\d+\.\d+$/.test(source.gameVersion) ||
+        !/^[a-f0-9]{64}$/.test(source.revision)
+    )
+  ) {
+    throw new Error(
+      "Nanoka requires a live version and a pinned SHA-256 digest"
+    );
+  }
 
   const fallbackProvider = {
     source: enkaSources[0],
@@ -444,9 +458,10 @@ const createPrimaryCharacters = (includeTranslations) => {
       : entity.elementText;
     const images = entity.images ?? {};
     // Partial records can intentionally omit art, as the base Travelers do.
-    const outfitSuffix = entity.images
-      ? undefined
-      : defaultOutfitSuffixes.get(entity.id);
+    const outfitSuffix =
+      traveler || name === "Aether" || name === "Lumine"
+        ? undefined
+        : defaultOutfitSuffixes.get(entity.id);
     return {
       key: characterKey(entity.name),
       gameId: Number(entity.id),

@@ -50,6 +50,14 @@ const portSets = async (catalog) => {
     }
 
     const images = english.images ?? {};
+    const imagePath = (position) =>
+      `src/assets/artifacts/${key}_${position}.png`;
+    // A primary provider can catch up with a fallback set before listing its art.
+    if (
+      positions.every((position) => utils.isValidImage(imagePath(position)))
+    ) {
+      continue;
+    }
     const availablePositions = positions.filter((position) => images[position]);
     if (![1, positions.length].includes(availablePositions.length)) {
       throw new Error(
@@ -58,15 +66,16 @@ const portSets = async (catalog) => {
     }
     for (const position of availablePositions) {
       const filename = images[position];
-      const imagePath = `src/assets/artifacts/${key}_${position}.png`;
-      if (utils.isValidImage(imagePath)) continue;
+      const path = imagePath(position);
+      if (utils.isValidImage(path)) continue;
       await utils.downloadFirstAvailable(
         [
           utils.yattaImageUrl(filename, "artifact"),
           utils.enkaImageUrl(filename),
           ...(english.imageUrls?.[position] ?? []),
+          utils.nanokaImageUrl(filename),
         ],
-        imagePath,
+        path,
         `${name} ${position}`
       );
     }

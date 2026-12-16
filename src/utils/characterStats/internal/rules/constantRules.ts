@@ -55,7 +55,7 @@ const artifactSetRules = (
 // are included; attack-type damage, resistance, energy restoration, and
 // conditional effects do not alter this calculator's sheet fields.
 export const ARTIFACT_SET_CONSTANT_RULE_SOURCE =
-  "game-data-catalog@7.0/artifact-set-two-piece";
+  "game-data-catalog@7.3/artifact-set-two-piece";
 
 export const ARTIFACT_SET_CONSTANT_RULES: readonly ArtifactSetConstantRule[] = [
   ...artifactSetRules("geoDamageBonus", 0.15, ["archaic_petra"]),
@@ -82,6 +82,7 @@ export const ARTIFACT_SET_CONSTANT_RULES: readonly ArtifactSetConstantRule[] = [
     "disenchantment_in_deep_shadow",
     "heart_of_the_furnace",
     "scarlet_proof",
+    "epochal_advent",
   ]),
   ...artifactSetRules("pyroDamageBonus", 0.15, ["crimson_witch_of_flames"]),
   ...artifactSetRules("dendroDamageBonus", 0.15, ["deepwood_memories"]),
@@ -99,6 +100,7 @@ export const ARTIFACT_SET_CONSTANT_RULES: readonly ArtifactSetConstantRule[] = [
     "the_exile",
     "silken_moons_serenade",
     "celestial_gift",
+    "empyrean_sojourn",
   ]),
   ...artifactSetRules("elementalMastery", 80, [
     "flower_of_paradise_lost",
@@ -135,6 +137,12 @@ const crit4 = [0.04, 0.05, 0.06, 0.07, 0.08] as const;
 const crit8 = [0.08, 0.1, 0.12, 0.14, 0.16] as const;
 
 export const WEAPON_CONSTANT_RULES: readonly WeaponConstantRule[] = [
+  // 7.3: only the initial ATK bonus is unconditional. Exclude Attendant's Measure.
+  {
+    id: "weapon.torrents_of_spring.attack",
+    weaponKey: "torrents_of_spring",
+    effects: [{ stat: "attackPercent", valuesByRefinement: pct16 }],
+  },
   // 7.2: skill/reaction-triggered EM and Stellar-Conduct CRIT DMG are conditional.
   {
     id: "weapon.starsealed_edict.crit_damage",

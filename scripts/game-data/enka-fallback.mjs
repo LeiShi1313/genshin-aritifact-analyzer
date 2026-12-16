@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { artifactSetKey, characterKey, weaponKey } from "./keys.mjs";
 
 const ENKA_FILES = [
@@ -454,7 +455,35 @@ const numericCheckpoint = (value, label) => {
   return parsed;
 };
 
+const validateNanokaStats = (release, progression, calculate, fields) => {
+  const points = requireArray(release.checkpoints, release.name);
+  if (points.length !== 14)
+    throw new Error(`${release.name} missing ascension checkpoints`);
+  for (const [level, phase, ...values] of points) {
+    const actual = calculate(progression, level, phase);
+    for (const [index, field] of fields.entries()) {
+      const expected = requireFiniteNumber(
+        values[index],
+        `${release.name} ${field}`
+      );
+      if (Math.abs(actual[field] - expected) > 0.001) {
+        throw new Error(
+          `${release.name} ${level}:${phase} ${field} disagrees with Nanoka`
+        );
+      }
+    }
+  }
+};
+
 const validateCharacterCheckpoints = (release, progression) => {
+  if (release.checkpoints) {
+    return validateNanokaStats(
+      release,
+      progression,
+      calculateNormalizedCharacterStats,
+      ["hp", "attack", "defense"]
+    );
+  }
   for (const phase of release.ascension) {
     const level = phase.level[0];
     const stats = Object.fromEntries(
@@ -494,6 +523,14 @@ const validateCharacterCheckpoints = (release, progression) => {
 };
 
 const validateWeaponCheckpoints = (release, progression) => {
+  if (release.checkpoints) {
+    return validateNanokaStats(
+      release,
+      progression,
+      calculateNormalizedWeaponStats,
+      ["attack", "specialized"]
+    );
+  }
   for (const checkpoint of release.stats.levels) {
     const actual = calculateNormalizedWeaponStats(
       progression,
@@ -609,6 +646,7 @@ export const buildEnkaFallbackSnapshot = ({
   primaryProvider,
   genshinDataVersion,
   enkaRevision,
+  nanoka,
 }) => {
   const pinnedEnkaRevision = requireEnkaRevision(enkaRevision);
   const avatars = requireObject(enkaData.avatars, "Enka avatars");
@@ -651,6 +689,56 @@ export const buildEnkaFallbackSnapshot = ({
     (record) => artifactSetKey(record.name),
     "artifact set"
   );
+
+  // Nanoka supplies a reviewed release delta only while both npm sources lag.
+  // Enka still supplies the actual records and the eight localized names.
+  let supplementalSource;
+  if (nanoka) {
+    if (!/^\d+\.\d+$/.test(nanoka.gameVersion)) {
+      throw new Error("Nanoka snapshot must use a live release version");
+    }
+    for (const [kind, missing, keyForName, label] of [
+      ["characters", missingCharacters, characterKey, "character"],
+      ["weapons", missingWeapons, weaponKey, "weapon"],
+      ["artifactSets", missingArtifactSets, artifactSetKey, "artifact set"],
+    ]) {
+      const offset = kind === "artifactSets" ? 200000 : 0;
+      const known = [
+        ...primaryProvider[kind],
+        ...missing.map((r) => ({
+          gameId: r._id - offset,
+          key: keyForName(r.name),
+        })),
+      ];
+      const additions = missingReleaseRecords(
+        requireArray(nanoka[kind], `Nanoka ${kind}`),
+        known,
+        (r) => r.gameId,
+        (r) => keyForName(r.name),
+        label
+      );
+      for (const record of additions) {
+        missing.push({
+          _id: record.gameId + offset,
+          id: keyForName(record.name),
+          name: record.name,
+          checkpoints: record.checkpoints,
+          two_pc: record.twoPiece,
+          four_pc: record.fourPiece,
+        });
+      }
+      if (additions.length && !supplementalSource) {
+        supplementalSource = {
+          id: "nanoka",
+          role: "release-supplement",
+          gameVersion: nanoka.gameVersion,
+          revision: createHash("sha256")
+            .update(JSON.stringify(nanoka))
+            .digest("hex"),
+        };
+      }
+    }
+  }
 
   const normalizedCharacters = missingCharacters.map((release) => {
     const raw = requireObject(
@@ -746,14 +834,14 @@ export const buildEnkaFallbackSnapshot = ({
 
   // Either provider can lag a release. The snapshot describes the combined
   // catalog; preserve the release provider's own version in its provenance.
-  const primaryVersion = primaryProvider.source?.gameVersion;
-  const gameVersion =
-    primaryVersion &&
-    primaryVersion.localeCompare(releaseCatalog.gameVersion, "en", {
-      numeric: true,
-    }) > 0
-      ? primaryVersion
-      : releaseCatalog.gameVersion;
+  const gameVersion = [
+    primaryProvider.source?.gameVersion,
+    releaseCatalog.gameVersion,
+    supplementalSource?.gameVersion,
+  ]
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b, "en", { numeric: true }))
+    .at(-1);
 
   return {
     schemaVersion: 1,
@@ -770,6 +858,7 @@ export const buildEnkaFallbackSnapshot = ({
         version: genshinDataVersion,
         gameVersion: releaseCatalog.gameVersion,
       },
+      ...(supplementalSource ? [supplementalSource] : []),
     ],
     characters: normalizedCharacters,
     weapons: normalizedWeapons,

@@ -56,6 +56,9 @@ export const generateFallbackSnapshot = async () => {
       artifactSets,
     },
     primaryProvider: createGenshinDbProvider({ includeTranslations: false }),
+    nanoka: JSON.parse(
+      readFileSync(new URL("./nanoka-release.json", import.meta.url), "utf8")
+    ),
     genshinDataVersion,
     enkaRevision,
   });

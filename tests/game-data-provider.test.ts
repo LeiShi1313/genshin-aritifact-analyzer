@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { snapshotNanoka } from "../scripts/game-data/snapshot-nanoka.mjs";
 
 import {
   createGenshinDbProvider,
@@ -310,6 +311,65 @@ test("Enka updates resolve and fetch an immutable source revision", async () => 
   assert.ok(
     dataRequests.every((url) => url.includes(`/${revision}/store/gi/`))
   );
+});
+
+test("Nanoka uses only the live release, never latest or the beta change list", async () => {
+  const get = async (path: string) => {
+    if (path === "manifest")
+      return {
+        gi: {
+          live: "7.3",
+          latest: "7.3.50",
+          available: ["7.2", "7.3", "7.3.50"],
+        },
+      };
+    assert.match(path, /^gi\/7\.[23]\/\w+$/);
+    return { 1: {} };
+  };
+  await assert.rejects(snapshotNanoka("7.2", "7.3.50", get), /live Nanoka/);
+  assert.deepEqual(await snapshotNanoka("7.2", "7.3", get), {
+    gameVersion: "7.3",
+    characters: [],
+    weapons: [],
+    artifactSets: [],
+  });
+});
+
+test("a reviewed supplement retires as providers catch up and rejects conflicting IDs", () => {
+  const inputs = {
+    enkaData: {
+      avatars: {},
+      weapons: {},
+      relics: { Sets: {}, Items: {} },
+      locs: {},
+      curves: {},
+    },
+    enkaRevision: "a".repeat(40),
+    genshinDataVersion: "fixture",
+    primaryProvider: {
+      source: { gameVersion: "7.3" },
+      characters: [{ key: "sample", gameId: 12345678 }],
+      weapons: [],
+      artifactSets: [],
+    },
+    releaseCatalog: {
+      gameVersion: "7.2",
+      characters: [],
+      weapons: [],
+      artifactSets: [],
+    },
+    nanoka: {
+      gameVersion: "7.3",
+      characters: [{ name: "Sample", gameId: 12345678 }],
+      weapons: [],
+      artifactSets: [],
+    },
+  };
+  const snapshot = buildEnkaFallbackSnapshot(inputs);
+  assert.deepEqual(snapshot.characters, []);
+  assert.ok(!snapshot.sources.some(({ id }) => id === "nanoka"));
+  inputs.nanoka.characters[0].gameId++;
+  assert.throws(() => buildEnkaFallbackSnapshot(inputs), /maps to game id/);
 });
 
 test("game-data updates refresh the fallback snapshot before generation", () => {

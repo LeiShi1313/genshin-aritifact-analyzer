@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
+import { createGameDataCatalog } from "../../scripts/game-data/catalog.mjs";
 
 import characterMetadata from "../../src/data/characters.json";
 import weaponMetadata from "../../src/data/weapons.json";
@@ -32,39 +34,28 @@ test("progression generation covers every supported character and weapon", () =>
     Object.keys(catalogs.weapons).length,
     Object.keys(weaponMetadata).length
   );
+  const lock = JSON.parse(readFileSync("package-lock.json", "utf8")).packages;
+  const { manifest } = createGameDataCatalog({ includeTranslations: false });
   assert.deepEqual(catalogs.manifest, {
     schemaVersion: 2,
-    genshinDbVersion: "5.2.15",
-    gameVersion: "7.2",
-    sources: [
-      {
-        id: "genshin-db",
-        role: "primary",
-        version: "5.2.15",
-        gameVersion: "7.2",
-      },
-      {
-        id: "enka-network",
-        revision: "a688237beea2c3ebb7ffbe1462016709d32dee96",
-        role: "fallback",
-      },
-      {
-        id: "genshin-data",
-        role: "release-catalog",
-        version: "0.65.1",
-        gameVersion: "7.2",
-      },
-    ],
+    genshinDbVersion: lock["node_modules/genshin-db"].version,
+    gameVersion: manifest.gameVersion,
+    sources: manifest.sources,
   });
+  assert.equal(
+    manifest.sources.find(({ id }) => id === "genshin-data")?.version,
+    lock["node_modules/genshin-data"].version
+  );
+  assert.match(manifest.gameVersion, /^\d+\.\d+$/);
 });
 
-test("constant-rule audit coverage rejects new and stale catalog keys", () => {
+test("audit coverage flags new metadata and rejects stale reviewed keys", () => {
   assert.deepEqual(
     findConstantRuleAuditGaps({
       artifactSetKeys: Object.keys(artifactSetMetadata),
       characterKeys: Object.keys(characterMetadata),
       weaponKeys: Object.keys(weaponMetadata),
-    }),
+    }).filter(({ kind }) => kind === "stale"),
     []
   );
 

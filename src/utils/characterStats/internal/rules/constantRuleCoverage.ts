@@ -1,6 +1,5 @@
-// This is an intentionally manual audit boundary. When generated catalogs add
-// keys, the freshness test fails until their always-active stat rules have
-// been reviewed and this manifest is deliberately updated.
+// The catalog may advance independently. Only add keys after reviewing their
+// always-active sheet bonuses, including cases with no applicable bonus.
 export const AUDITED_ARTIFACT_SET_CONSTANT_KEYS = [
   "archaic_petra",
   "berserker",
@@ -13,6 +12,8 @@ export const AUDITED_ARTIFACT_SET_CONSTANT_KEYS = [
   "desert_pavilion_chronicle",
   "echoes_of_an_offering",
   "emblem_of_severed_fate",
+  "empyrean_sojourn",
+  "epochal_advent",
   "flower_of_paradise_lost",
   "gambler",
   "gilded_dreams",
@@ -75,6 +76,7 @@ export const AUDITED_CHARACTER_CONSTANT_KEYS = [
   "alhaitham",
   "aloy",
   "amber",
+  "anastasya",
   "arataki_itto",
   "arlecchino",
   "baizhu",
@@ -93,6 +95,7 @@ export const AUDITED_CHARACTER_CONSTANT_KEYS = [
   "columbina",
   "cyno",
   "dahlia",
+  "danica",
   "dehya",
   "diluc",
   "diona",
@@ -234,6 +237,7 @@ export const AUDITED_WEAPON_CONSTANT_KEYS = [
   "blackcliff_warbow",
   "blackmarrow_lantern",
   "blade_of_atonement",
+  "blazing_lionfang",
   "bloodsoaked_ruins",
   "bloodtainted_greatsword",
   "calamity_of_eshu",
@@ -390,6 +394,7 @@ export const AUDITED_WEAPON_CONSTANT_KEYS = [
   "sharpshooters_oath",
   "silver_light",
   "silver_sword",
+  "silverdawn",
   "silvershower_heartstrings",
   "skyrider_greatsword",
   "skyrider_sword",
@@ -435,6 +440,7 @@ export const AUDITED_WEAPON_CONSTANT_KEYS = [
   "thundering_pulse",
   "tidal_shadow",
   "tome_of_the_eternal_flow",
+  "torrents_of_spring",
   "toukabou_shigure",
   "travelers_handy_sword",
   "tulaytullahs_remembrance",

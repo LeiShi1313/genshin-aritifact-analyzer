@@ -55,7 +55,7 @@ const critCirclet = [
 
 /**
  * One focused, general-purpose build for every normal playable character added
- * to this catalog through Genshin 7.2.
+ * to this catalog through Genshin 7.3.
  *
  * Main stats and priority order are sourced from the linked current guides and
  * calculations. Importance values translate those recommendations into the
@@ -1096,6 +1096,40 @@ export const recommendedPresetBuilds: readonly Build[] = Object.freeze([
       [AttributeType.ENERGY_RECHARGE, 1],
       [AttributeType.ATK_PERCENT, 0.8],
       [AttributeType.CRIT_RATE, 0.6],
+      [AttributeType.ATK, 0.2],
+    ],
+  }),
+  // https://gamewith.net/genshin-impact/article/show/25145
+  preset({
+    name: PRESET_BUILD_IDS.CRYO_ON_FIELD_DPS,
+    character: Character.ANASTASYA,
+    recipe: fourPiece(ArtifactSet.EPOCHAL_ADVENT),
+    sands: [AttributeType.ATK_PERCENT],
+    goblet: [AttributeType.ATK_PERCENT, AttributeType.CRYO_DAMAGE_BONUS],
+    circlet: critCirclet,
+    substats: [
+      [AttributeType.CRIT_DAMAGE, 1],
+      [AttributeType.CRIT_RATE, 0.9],
+      [AttributeType.ATK_PERCENT, 0.8],
+      [AttributeType.ELEMENTAL_MASTERY, 0.6],
+      [AttributeType.ENERGY_RECHARGE, 0.4],
+      [AttributeType.ATK, 0.2],
+    ],
+  }),
+  // https://www.icy-veins.com/genshin-impact/danica-guide-best-builds
+  preset({
+    name: PRESET_BUILD_IDS.STELLAR_GLIMMER_SUPPORT,
+    character: Character.DANICA,
+    recipe: fourPiece(ArtifactSet.HEART_OF_THE_FURNACE),
+    alternativeRecipes: [fourPiece(ArtifactSet.TENACITY_OF_THE_MILLELITH)],
+    sands: [AttributeType.ENERGY_RECHARGE, AttributeType.ATK_PERCENT],
+    goblet: [AttributeType.ATK_PERCENT],
+    circlet: [AttributeType.ATK_PERCENT],
+    substats: [
+      [AttributeType.ENERGY_RECHARGE, 1],
+      [AttributeType.ATK_PERCENT, 1],
+      [AttributeType.CRIT_RATE, 0.6],
+      [AttributeType.CRIT_DAMAGE, 0.4],
       [AttributeType.ATK, 0.2],
     ],
   }),

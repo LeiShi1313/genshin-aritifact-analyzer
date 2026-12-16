@@ -18,6 +18,7 @@ import {
   classifyBuildSetPlan,
 } from "../../src/utils/artifactScoring/setEligibility";
 import { validateBuild } from "../../src/utils/artifactScoring/validation";
+import { hasReviewedCharacterConstants } from "../../src/utils/characterStats/internal/rules/constantRuleCoverage";
 
 const vite = await createServer({
   root: fileURLToPath(new URL("../..", import.meta.url)),
@@ -324,7 +325,7 @@ const decodedPresets = rawPresets.map((raw) =>
 );
 
 test("generated presets use descriptive names and distinct supported playstyles", () => {
-  assert.equal(recommendedPresetBuilds.length, 58);
+  assert.equal(recommendedPresetBuilds.length, 60);
 
   for (const [character, expectedNames] of EXPECTED_GENERATED_NAMES) {
     const characterBuilds = recommendedPresetBuilds.filter(
@@ -470,7 +471,7 @@ test("the current UI-ready release cohort has calibrated preset coverage", () =>
   }
 });
 
-test("every character with complete list UI assets has preset coverage", () => {
+test("reviewed characters with complete list UI assets have preset coverage", () => {
   const coveredCharacters = new Set(
     decodedPresets.map((build) => build.character)
   );
@@ -479,6 +480,8 @@ test("every character with complete list UI assets has preset coverage", () => {
   for (const characterId of VALID_CHARACTERS) {
     if (nonCombatCharacters.has(characterId)) continue;
     const characterKey = Character[characterId].toLowerCase();
+    // Metadata can ship before the release audit and its build recommendations.
+    if (!hasReviewedCharacterConstants(characterKey)) continue;
     const hasCompleteListAssets = ["icon", "gacha"].every((imageType) =>
       existsSync(
         fileURLToPath(

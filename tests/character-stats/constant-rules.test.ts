@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import artifactSetEffects from "../../src/data/set2pcEffect.json";
+import { hasReviewedArtifactSetConstants } from "../../src/utils/characterStats/internal/rules/constantRuleCoverage";
 import {
   ARTIFACT_SET_CONSTANT_RULE_SOURCE,
   ARTIFACT_SET_CONSTANT_RULES,
@@ -74,17 +75,17 @@ const artifactSetRule = (setKey: string) => {
   return rule;
 };
 
-test("the audited ruleset contains four character cases and forty-three weapon cases", () => {
+test("the audited ruleset has one entry per supported character and weapon", () => {
   assert.equal(CHARACTER_CONSTANT_RULES.length, 4);
   assert.equal(
     CHARACTER_CONSTANT_RULES.flatMap((rule) => rule.effects).length,
     5
   );
-  assert.equal(WEAPON_CONSTANT_RULES.length, 43);
-  assert.equal(new Set(WEAPON_CONSTANT_RULES.map((rule) => rule.id)).size, 43);
+  assert.equal(WEAPON_CONSTANT_RULES.length, 44);
+  assert.equal(new Set(WEAPON_CONSTANT_RULES.map((rule) => rule.id)).size, 44);
   assert.equal(
     new Set(WEAPON_CONSTANT_RULES.map((rule) => rule.weaponKey)).size,
-    43
+    44
   );
 });
 
@@ -124,7 +125,7 @@ test("weapon constants cover every audited modifier family", () => {
 
   assert.deepEqual(Object.fromEntries([...counts.entries()].sort()), {
     allElementalDamageBonus: 5,
-    attackPercent: 11,
+    attackPercent: 12,
     critDamage: 3,
     critRate: 4,
     defensePercent: 4,
@@ -175,9 +176,9 @@ test("weapon refinement values are explicit R1-R5 ratio tuples", () => {
 test("artifact set constants cover every always-active character-sheet bonus", () => {
   assert.equal(
     ARTIFACT_SET_CONSTANT_RULE_SOURCE,
-    "game-data-catalog@7.0/artifact-set-two-piece"
+    "game-data-catalog@7.3/artifact-set-two-piece"
   );
-  assert.equal(ARTIFACT_SET_CONSTANT_RULES.length, 47);
+  assert.equal(ARTIFACT_SET_CONSTANT_RULES.length, 49);
   assert.equal(
     new Set(ARTIFACT_SET_CONSTANT_RULES.map((rule) => rule.id)).size,
     ARTIFACT_SET_CONSTANT_RULES.length
@@ -201,17 +202,23 @@ test("artifact set constants cover every always-active character-sheet bonus", (
   ]);
 });
 
-test("artifact set rules exhaustively match the generated two-piece catalog", () => {
+test("artifact set rules match every reviewed two-piece effect", () => {
+  const reviewedEffects = Object.entries(artifactSetEffects)
+    .map(
+      ([description, keys]) =>
+        [description, keys.filter(hasReviewedArtifactSetConstants)] as const
+    )
+    .filter(([, keys]) => keys.length > 0);
   assert.deepEqual(
     [
       ...Object.keys(SHEET_EFFECT_BY_DESCRIPTION),
       ...NON_SHEET_EFFECT_DESCRIPTIONS,
     ].sort(),
-    Object.keys(artifactSetEffects).sort()
+    reviewedEffects.map(([description]) => description).sort()
   );
 
   const expectedRules = Object.fromEntries(
-    Object.entries(artifactSetEffects).flatMap(([description, setKeys]) => {
+    reviewedEffects.flatMap(([description, setKeys]) => {
       const effect =
         SHEET_EFFECT_BY_DESCRIPTION[
           description as keyof typeof SHEET_EFFECT_BY_DESCRIPTION

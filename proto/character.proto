@@ -137,4 +137,6 @@ enum Character {
     VODYANITSA = 131;
     MITYA = 132;
     VALERIY = 133;
+    DANICA = 134;
+    ANASTASYA = 135;
 }

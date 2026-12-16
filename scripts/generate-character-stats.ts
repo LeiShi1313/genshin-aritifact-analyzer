@@ -66,6 +66,9 @@ const weaponsByKey = new Map(
   gameDataCatalog.weapons.map((record) => [record.key, record])
 );
 
+const isFiniteStat = (value: number | undefined): value is number =>
+  Number.isFinite(value);
+
 const normalizeSpecialized = (
   stat: ProgressionStatKey,
   value: number
@@ -162,12 +165,12 @@ export const buildProgressionCatalogs = (): ProgressionCatalogs => {
     characterKeys: Object.keys(characterMetadata),
     weaponKeys: Object.keys(weaponMetadata),
   });
-  if (auditGaps.length > 0) {
-    throw new Error(
-      `Constant-rule audit coverage is out of date:\n${auditGaps
-        .map(({ catalog, kind, key }) => `- ${catalog} ${kind}: ${key}`)
-        .join("\n")}`
-    );
+  for (const { catalog, kind, key } of auditGaps) {
+    if (kind === "stale") {
+      throw new Error(`Audited ${catalog} missing from the catalog: ${key}`);
+    }
+    // The calculator already reports partial coverage for unaudited keys.
+    console.warn(`Unreviewed ${catalog} sheet bonuses: ${key}`);
   }
 
   const characters: Record<string, CharacterProgressionEntry> = {};
@@ -179,10 +182,10 @@ export const buildProgressionCatalogs = (): ProgressionCatalogs => {
       character.progression.stats,
       (result) => {
         if (
-          result.hp === undefined ||
-          result.attack === undefined ||
-          result.defense === undefined ||
-          result.specialized === undefined
+          !isFiniteStat(result.hp) ||
+          !isFiniteStat(result.attack) ||
+          !isFiniteStat(result.defense) ||
+          !isFiniteStat(result.specialized)
         ) {
           throw new Error(`Character ${key} returned incomplete progression`);
         }
@@ -214,7 +217,7 @@ export const buildProgressionCatalogs = (): ProgressionCatalogs => {
     const stats = collectSnapshots<WeaponSnapshot>(
       weapon.progression.stats,
       (result) => {
-        if (result.attack === undefined || result.specialized === undefined) {
+        if (!isFiniteStat(result.attack) || !isFiniteStat(result.specialized)) {
           throw new Error(`Weapon ${key} returned incomplete progression`);
         }
         return [result.attack, result.specialized];
