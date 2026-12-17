@@ -16,15 +16,9 @@ export const GENSHIN_DATA_SOURCES = [
     "role": "fallback"
   },
   {
-    "gameVersion": "7.2",
+    "gameVersion": "7.3",
     "id": "genshin-data",
     "role": "release-catalog",
-    "version": "0.65.1"
-  },
-  {
-    "gameVersion": "7.3",
-    "id": "nanoka",
-    "revision": "4b5fce70101d23a8e5be9d624b47ec3260c987d2d6e04f4cefa1d331a3645245",
-    "role": "release-supplement"
+    "version": "0.66.0"
   }
 ] as const;
