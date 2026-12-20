@@ -2,13 +2,13 @@
 // Do not edit manually
 
 export const GENSHIN_GAME_VERSION = "7.3";
-export const GENSHIN_DB_VERSION = "5.2.15";
+export const GENSHIN_DB_VERSION = "5.2.17";
 export const GENSHIN_DATA_SOURCES = [
   {
     "id": "genshin-db",
     "role": "primary",
-    "version": "5.2.15",
-    "gameVersion": "7.2"
+    "version": "5.2.17",
+    "gameVersion": "7.3"
   },
   {
     "id": "enka-network",
